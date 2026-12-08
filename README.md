@@ -110,5 +110,6 @@ npm run dev
 ```
 
 ## Deployment Notes
-- **Frontend (Vercel):** Deploy `frontend/` with `npm run build` (`dist/`), SPA routing in `vercel.json`, and `VITE_API_BASE_URL` pointing to your deployed Flask API.
-- **Backend (Gunicorn):** Deploy `backend/` with `gunicorn --bind 0.0.0.0:$PORT wsgi:app`, configure `GROQ_API_KEY` and `CORS_ORIGINS` securely in environment variables, and mount a **persistent disk/volume** for `backend/data/careertwin.db`, `backend/data/faiss_index/`, and `backend/data/chroma_db/` (do not rely on ephemeral container storage for SQLite persistence).
+- **Render Blueprint (`render.yaml`):** Connect `https://github.com/rupatanmai/CareerTwin` in Render Dashboard (**New + -> Blueprint**). Render will provision `careertwin-api` (`uvicorn fastapi_app:app --host 0.0.0.0 --port $PORT`) and `careertwin-web` (Static Site from `frontend/dist`). Set `GROQ_API_KEY`, `CORS_ORIGINS` (your `careertwin-web` URL), and `VITE_API_BASE_URL` (`https://<your-careertwin-api>.onrender.com/api`). *(Use a 2 GB+ Render plan if PyTorch + ChromaDB embeddings exceed the 512 MB Free tier limit.)*
+- **Frontend (Vercel):** Deploy `frontend/` with `npm run build` (`dist/`), SPA routing in `vercel.json`, and `VITE_API_BASE_URL` pointing to `https://<your-backend>/api`.
+- **Backend (Gunicorn / Uvicorn):** Deploy `backend/` with `uvicorn fastapi_app:app --host 0.0.0.0 --port $PORT` (or `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 8 wsgi:app` for Socket.IO WebSockets), configure `GROQ_API_KEY` and `CORS_ORIGINS` securely in environment variables, and mount a **persistent disk/volume** for `backend/data/careertwin.db`, `backend/data/faiss_index/`, and `backend/data/chroma_db/`.

@@ -1,0 +1,42 @@
+# Render Blueprint for CareerTwin (Backend API + Frontend Static Site)
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: careertwin-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn fastapi_app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.10.11"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: "llama-3.3-70b-versatile"
+      - key: HF_EMBEDDING_MODEL
+        value: "sentence-transformers/all-MiniLM-L6-v2"
+      - key: USE_FINETUNED_EMBEDDINGS
+        value: "False"
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: careertwin-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Set to https://<your-careertwin-api-url>.onrender.com/api
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
