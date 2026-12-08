@@ -1,28 +1,16 @@
 #!/usr/bin/env bash
-# Deploy CareerTwin Backend (FastAPI + Flask) and Frontend (React) to Google Cloud Run.
+# Deploy CareerTwin Backend (FastAPI + Flask) and Frontend (React) to Google Cloud Run via Cloud Buildpacks.
 set -euo pipefail
 
 PROJECT_ID="${GCP_PROJECT_ID:?Set GCP_PROJECT_ID before running deploy.sh}"
 REGION="${GCP_REGION:-us-central1}"
-AR_REPO="${GCP_ARTIFACT_REPO:-careertwin}"
-REGISTRY="${REGION}-docker.pkg.dev/${PROJECT_ID}/${AR_REPO}"
 
 echo "Enabling required GCP services..."
-gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com --project="${PROJECT_ID}"
-
-gcloud artifacts repositories create "${AR_REPO}" \
-  --repository-format=docker \
-  --location="${REGION}" \
-  --project="${PROJECT_ID}" || true
-
-echo "Building & pushing backend image..."
-gcloud builds submit ./backend \
-  --tag "${REGISTRY}/careertwin-api:latest" \
-  --project="${PROJECT_ID}"
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com --project="${PROJECT_ID}"
 
 echo "Deploying careertwin-api to Cloud Run..."
 gcloud run deploy careertwin-api \
-  --image "${REGISTRY}/careertwin-api:latest" \
+  --source ./backend \
   --region "${REGION}" \
   --platform managed \
   --allow-unauthenticated \
@@ -35,14 +23,9 @@ gcloud run deploy careertwin-api \
 BACKEND_URL="$(gcloud run services describe careertwin-api --region "${REGION}" --project="${PROJECT_ID}" --format='value(status.url)')"
 echo "Backend deployed at: ${BACKEND_URL}"
 
-echo "Building & pushing frontend image..."
-gcloud builds submit ./frontend \
-  --tag "${REGISTRY}/careertwin-web:latest" \
-  --project="${PROJECT_ID}"
-
 echo "Deploying careertwin-web to Cloud Run..."
 gcloud run deploy careertwin-web \
-  --image "${REGISTRY}/careertwin-web:latest" \
+  --source ./frontend \
   --region "${REGION}" \
   --platform managed \
   --allow-unauthenticated \

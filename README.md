@@ -54,7 +54,7 @@ An integrated full-stack adaptive learning and career guidance platform powered 
 **Dedicated Career Roadmap View**
 ![Dedicated Career Roadmap View](docs/screenshots/10-career-roadmap-view.png)
 
-## MLOps & Production Architecture (8 Stages)
+## MLOps & Production Architecture
 
 1. **Base Model:**
    - **Embeddings / Curriculum Retrieval:** `sentence-transformers/all-MiniLM-L6-v2` (384-d Hugging Face Transformer, configured in `backend/ai/embeddings.py` & `backend/config.py`).
@@ -67,13 +67,11 @@ An integrated full-stack adaptive learning and career guidance platform powered 
    - View experiments in MLflow UI (`mlflow ui --backend-store-uri sqlite:///mlruns.db --port 5001`) or query `GET /api/mlops/experiments`.
 4. **API Development (FastAPI):**
    - `backend/fastapi_app.py` serves native FastAPI endpoints (`/health`, `/docs`, `/api/mlops/status`, `/api/mlops/experiments`, `/api/v2/embeddings/search`, `/api/v2/companion/chat`) and mounts the existing Flask REST API (`app.py`) via `WSGIMiddleware`.
-5. **Containerization (Docker):**
-   - `backend/Dockerfile`, `frontend/Dockerfile` (Nginx SPA), and root `docker-compose.yml` orchestrating Backend, Frontend, MLflow, Prometheus, and Grafana.
-6. **Cloud Deployment (Google Cloud Run):**
-   - Knative / Cloud Run manifests (`deploy/cloudrun/backend-service.yaml`, `deploy/cloudrun/frontend-service.yaml`) and deployment scripts (`deploy/cloudrun/deploy.sh`, `deploy/cloudrun/deploy.ps1`).
-7. **CI/CD (GitHub Actions):**
-   - `.github/workflows/ci-cd.yml` automates backend tests (`pytest`), frontend builds (`npm run build`), Docker image builds, and optional Google Cloud Run deployments on `main`.
-8. **Monitoring (Prometheus & Grafana):**
+5. **Cloud Deployment (Google Cloud Run):**
+   - Knative / Cloud Run manifests (`deploy/cloudrun/backend-service.yaml`, `deploy/cloudrun/frontend-service.yaml`) and source buildpack deployment scripts (`deploy/cloudrun/deploy.sh`, `deploy/cloudrun/deploy.ps1`).
+6. **CI/CD (GitHub Actions):**
+   - `.github/workflows/ci-cd.yml` automates backend tests (`pytest`), frontend builds (`npm run build`), and optional Google Cloud Run deployments on `main`.
+7. **Monitoring (Prometheus & Grafana):**
    - `backend/monitoring/metrics.py` exports HTTP request, latency histogram, AI inference, and active model gauges at `/metrics`.
    - Pre-configured Prometheus scrape config (`monitoring/prometheus/prometheus.yml`) and Grafana provisioning & dashboard (`monitoring/grafana/`).
 
@@ -96,10 +94,6 @@ Run Fine-Tuning + MLflow Tracking:
 ```powershell
 cd backend
 .\venv\Scripts\python.exe -m ml.finetune_embeddings --epochs 4
-```
-Run Full Docker + MLflow + Prometheus + Grafana Stack:
-```bash
-docker compose up --build
 ```
 Production WSGI (Gunicorn):
 ```bash

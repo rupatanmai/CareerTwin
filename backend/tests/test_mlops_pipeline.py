@@ -4,10 +4,9 @@ End-to-End Verification for CareerTwin's 8 MLOps & Deployment Stages:
 2. Fine-tuning (SentenceTransformer domain fine-tuning)
 3. Experiment tracking (MLflow)
 4. API development (FastAPI + mounted Flask WSGI)
-5. Containerization (Docker / Compose config verification)
-6. Cloud deployment (Google Cloud Run manifests/scripts verification)
-7. CI/CD (GitHub Actions workflow verification)
-8. Monitoring (Prometheus /metrics + Grafana dashboard provisioning)
+5. Cloud deployment (Google Cloud Run manifests/scripts verification)
+6. CI/CD (GitHub Actions workflow verification)
+7. Monitoring (Prometheus /metrics + Grafana dashboard provisioning)
 """
 
 from __future__ import annotations
@@ -109,13 +108,9 @@ def test_fastapi_endpoints_and_prometheus_metrics():
     assert "careertwin_ai_inference_requests_total" in text
 
 
-def test_docker_cloudrun_cicd_and_monitoring_files_exist():
-    """Verify Stages 5, 6, 7, 8 artifacts exist and Grafana dashboard is valid JSON."""
+def test_cloudrun_cicd_and_monitoring_files_exist():
+    """Verify Cloud Run, CI/CD, and Monitoring artifacts exist and Grafana dashboard is valid JSON."""
     expected_files = [
-        REPO_ROOT / "docker-compose.yml",
-        REPO_ROOT / "backend" / "Dockerfile",
-        REPO_ROOT / "frontend" / "Dockerfile",
-        REPO_ROOT / "frontend" / "nginx.conf",
         REPO_ROOT / "deploy" / "cloudrun" / "backend-service.yaml",
         REPO_ROOT / "deploy" / "cloudrun" / "frontend-service.yaml",
         REPO_ROOT / "deploy" / "cloudrun" / "deploy.sh",

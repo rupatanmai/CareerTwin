@@ -1,18 +1,14 @@
 param(
     [Parameter(Mandatory = $true)][string]$ProjectId,
-    [string]$Region = "us-central1",
-    [string]$ArtifactRepo = "careertwin"
+    [string]$Region = "us-central1"
 )
 
 $ErrorActionPreference = "Stop"
-$Registry = "$Region-docker.pkg.dev/$ProjectId/$ArtifactRepo"
 
-gcloud services enable run.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com --project $ProjectId
-gcloud artifacts repositories create $ArtifactRepo --repository-format=docker --location=$Region --project $ProjectId 2>$null
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com --project $ProjectId
 
-gcloud builds submit ./backend --tag "$Registry/careertwin-api:latest" --project $ProjectId
 gcloud run deploy careertwin-api `
-    --image "$Registry/careertwin-api:latest" `
+    --source ./backend `
     --region $Region `
     --platform managed `
     --allow-unauthenticated `
@@ -22,9 +18,8 @@ gcloud run deploy careertwin-api `
     --project $ProjectId
 
 $BackendUrl = gcloud run services describe careertwin-api --region $Region --project $ProjectId --format="value(status.url)"
-gcloud builds submit ./frontend --tag "$Registry/careertwin-web:latest" --project $ProjectId
 gcloud run deploy careertwin-web `
-    --image "$Registry/careertwin-web:latest" `
+    --source ./frontend `
     --region $Region `
     --platform managed `
     --allow-unauthenticated `
