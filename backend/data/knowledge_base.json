@@ -1,0 +1,98 @@
+[
+  {
+    "id": "kb_python_01",
+    "topic": "Python Fundamentals",
+    "doc_type": "resource",
+    "difficulty": "Beginner",
+    "title": "Python Dictionaries & Frequency Counting Pattern",
+    "content": "In Python, use a dictionary with counts.get(item, 0) + 1 inside a for-loop to count occurrences cleanly in O(n) time without KeyError."
+  },
+  {
+    "id": "kb_python_02",
+    "topic": "Python Fundamentals",
+    "doc_type": "exercise",
+    "difficulty": "Beginner",
+    "title": "Safe Dictionary Lookup & Default Values",
+    "content": "Practice replacing manual if-key-in-dict checks with dict.get(key, default) and collections.Counter for cleaner Python aggregation functions."
+  },
+  {
+    "id": "kb_dsa_01",
+    "topic": "Data Structures & Algorithms",
+    "doc_type": "exercise",
+    "difficulty": "Intermediate",
+    "title": "Two Sum with Hash Maps",
+    "content": "Instead of nested O(n^2) loops, store seen numbers in a Python dictionary (hash map) as value -> index so each lookup takes O(1) average time."
+  },
+  {
+    "id": "kb_dsa_02",
+    "topic": "Data Structures & Algorithms",
+    "doc_type": "resource",
+    "difficulty": "Intermediate",
+    "title": "Time Complexity & Big-O Essentials",
+    "content": "Compare O(1) hash lookup, O(log n) binary search on sorted arrays, O(n) single-pass loops, and O(n log n) merge/timsort algorithms."
+  },
+  {
+    "id": "kb_sql_01",
+    "topic": "SQL & Relational Databases",
+    "doc_type": "resource",
+    "difficulty": "Beginner",
+    "title": "SQLite3 JOIN and GROUP BY Essentials",
+    "content": "Use INNER JOIN or LEFT JOIN to combine rows across tables on foreign keys, then apply GROUP BY with COUNT() or AVG() to summarize student metrics."
+  },
+  {
+    "id": "kb_sql_02",
+    "topic": "SQL & Relational Databases",
+    "doc_type": "exercise",
+    "difficulty": "Beginner",
+    "title": "Filtering Joined Tables with WHERE vs HAVING",
+    "content": "Filter individual rows using WHERE before grouping, and filter aggregated groups (like COUNT(*) > 2) using HAVING after GROUP BY."
+  },
+  {
+    "id": "kb_flask_01",
+    "topic": "REST APIs with Flask",
+    "doc_type": "resource",
+    "difficulty": "Intermediate",
+    "title": "Flask Blueprints & Clean JSON Error Handling",
+    "content": "Organize Flask routes into Blueprints, return jsonify(payload) with explicit HTTP status codes like 200, 201, 400, or 404, and deploy with Gunicorn using wsgi:app."
+  },
+  {
+    "id": "kb_flask_02",
+    "topic": "REST APIs with Flask",
+    "doc_type": "interview_question",
+    "difficulty": "Intermediate",
+    "title": "Why use Gunicorn in front of Flask in production?",
+    "content": "Flask's built-in server is single-threaded for development. Gunicorn is a production WSGI server that manages multiple worker processes concurrently for reliability and speed."
+  },
+  {
+    "id": "kb_react_01",
+    "topic": "React & Modern Frontend",
+    "doc_type": "resource",
+    "difficulty": "Beginner",
+    "title": "React Hooks & Tailwind UI Composition",
+    "content": "Manage local component state with useState, fetch backend APIs inside useEffect, and keep UI responsive using Tailwind utility classes."
+  },
+  {
+    "id": "kb_react_02",
+    "topic": "React & Modern Frontend",
+    "doc_type": "exercise",
+    "difficulty": "Beginner",
+    "title": "Handling Loading & Error States in Async Fetches",
+    "content": "Always wrap fetch() calls inside try/catch/finally so loading spinners stop cleanly even if an API endpoint returns 4xx or 5xx."
+  },
+  {
+    "id": "kb_git_01",
+    "topic": "Git, GitHub & System Basics",
+    "doc_type": "resource",
+    "difficulty": "Beginner",
+    "title": "Git Branching, .gitignore & Environment Security",
+    "content": "Keep .env files, database files, and node_modules in .gitignore so API keys are never pushed to GitHub. Use feature branches and clear commit messages."
+  },
+  {
+    "id": "kb_interview_02",
+    "topic": "SQL & Relational Databases",
+    "doc_type": "interview_question",
+    "difficulty": "Beginner",
+    "title": "What is a Foreign Key and why enable PRAGMA foreign_keys = ON in SQLite?",
+    "content": "A foreign key enforces referential integrity between child and parent tables. SQLite disables foreign key enforcement per connection by default unless PRAGMA foreign_keys = ON is executed."
+  }
+]

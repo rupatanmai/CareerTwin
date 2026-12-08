@@ -1,0 +1,20 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local database
+data/*.db
+
+# AI vector databases
+data/chroma_db/
+data/faiss_index/
+
+# Backup files
+*_backup.py

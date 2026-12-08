@@ -1,0 +1,18 @@
+# Core Web Framework & Production WSGI Server
+Flask==3.1.0
+flask-cors==5.0.0
+flask-socketio==5.5.1
+simple-websocket==1.1.0
+python-dotenv==1.0.1
+gunicorn==23.0.0
+
+# Groq Cloud AI API
+groq==0.18.0
+
+# Hugging Face Embeddings & Math
+sentence-transformers==3.4.1
+numpy==1.26.4
+
+# Vector Databases (Both Required)
+faiss-cpu==1.10.0
+chromadb==0.6.3
