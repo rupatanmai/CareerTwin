@@ -32,13 +32,37 @@ class Config:
         (BASE_DIR / os.getenv("SQLITE_DB_PATH", "data/careertwin.db")).resolve()
     )
 
-    # AI & Embeddings (kept strictly on backend)
+    # AI & Embeddings (Base Model + Fine-Tuned Model + Groq LLM)
     GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
     GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
     HF_EMBEDDING_MODEL = os.getenv(
         "HF_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
     )
     HF_TOKEN = os.getenv("HF_TOKEN", "")
+    FINETUNED_EMBEDDING_MODEL_DIR = str(
+        (
+            BASE_DIR
+            / os.getenv(
+                "FINETUNED_EMBEDDING_MODEL_DIR",
+                "models/careertwin-minilm-finetuned",
+            )
+        ).resolve()
+    )
+    USE_FINETUNED_EMBEDDINGS = (
+        os.getenv("USE_FINETUNED_EMBEDDINGS", "True").lower() == "true"
+    )
+
+    # MLOps: MLflow Experiment Tracking & FastAPI Server
+    MLFLOW_TRACKING_URI = os.getenv(
+        "MLFLOW_TRACKING_URI",
+        f"sqlite:///{(BASE_DIR / 'mlruns.db').resolve().as_posix()}",
+    )
+    MLFLOW_ARTIFACT_DIR = str((BASE_DIR / "mlruns").resolve())
+    MLFLOW_EXPERIMENT_NAME = os.getenv(
+        "MLFLOW_EXPERIMENT_NAME", "careertwin-embedding-finetuning"
+    )
+    FASTAPI_HOST = os.getenv("FASTAPI_HOST", "0.0.0.0")
+    FASTAPI_PORT = int(os.getenv("FASTAPI_PORT", os.getenv("PORT", "8000")))
 
     # Vector Database storage paths
     FAISS_INDEX_DIR = str(

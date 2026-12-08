@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "careertwin-fastapi-backend"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:8080", "host.docker.internal:8000", "host.docker.internal:5000"]
+        labels:
+          service: "careertwin-api"
+          environment: "production"

@@ -12,9 +12,13 @@ venv/
 # Local database
 data/*.db
 
-# AI vector databases
+# AI vector databases & MLflow / fine-tuned model artifacts
 data/chroma_db/
 data/faiss_index/
+mlruns/
+mlruns.db*
+models/
+.pytest_cache/
 
 # Backup files
 *_backup.py

@@ -5,7 +5,8 @@ Learner Behaviour Analysis central module, Agent Coordinator, Socket.IO real-tim
 presence, and REST API routes.
 """
 
-from flask import Flask, jsonify
+import time
+from flask import Flask, Response, g, jsonify, request
 from flask_cors import CORS
 
 from config import Config
@@ -65,6 +66,34 @@ def create_app():
 
     socketio.init_app(app, cors_allowed_origins=allowed_origins)
     register_socket_handlers()
+
+    @app.before_request
+    def _metrics_before():
+        g._req_started_at = time.perf_counter()
+
+    @app.after_request
+    def _metrics_after(response):
+        started = getattr(g, "_req_started_at", None)
+        if started is not None and request.path != "/metrics":
+            try:
+                from monitoring.metrics import observe_http_request
+
+                observe_http_request(
+                    request.method,
+                    request.path,
+                    response.status_code,
+                    time.perf_counter() - started,
+                )
+            except Exception:
+                pass
+        return response
+
+    @app.route("/metrics", methods=["GET"])
+    def prometheus_metrics():
+        from monitoring.metrics import render_prometheus_metrics
+
+        payload, content_type = render_prometheus_metrics()
+        return Response(payload, mimetype=content_type)
 
     @app.route("/api/health", methods=["GET"])
     def health_check():

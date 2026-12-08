@@ -54,15 +54,52 @@ An integrated full-stack adaptive learning and career guidance platform powered 
 **Dedicated Career Roadmap View**
 ![Dedicated Career Roadmap View](docs/screenshots/10-career-roadmap-view.png)
 
+## MLOps & Production Architecture (8 Stages)
+
+1. **Base Model:**
+   - **Embeddings / Curriculum Retrieval:** `sentence-transformers/all-MiniLM-L6-v2` (384-d Hugging Face Transformer, configured in `backend/ai/embeddings.py` & `backend/config.py`).
+   - **Reasoning / Tutor LLM:** `llama-3.3-70b-versatile` via Groq Cloud API (`backend/ai/groq_client.py`).
+2. **Fine-Tuning:**
+   - Domain contrastive fine-tuning (`MultipleNegativesRankingLoss`) over CareerTwin query–curriculum pairs in `backend/ml/dataset.py` and `backend/ml/finetune_embeddings.py`.
+   - Saves checkpoints to `backend/models/careertwin-minilm-finetuned/` and automatically switches `HuggingFaceEmbedder` to the fine-tuned model when available.
+3. **Experiment Tracking (MLflow):**
+   - `backend/ml/finetune_embeddings.py` logs hyperparameters, base vs. fine-tuned retrieval evaluation metrics (`top1_accuracy`, `top3_accuracy`, `mrr`, `mean_positive_cosine`), and evaluation artifacts to MLflow (`backend/mlruns.db`).
+   - View experiments in MLflow UI (`mlflow ui --backend-store-uri sqlite:///mlruns.db --port 5001`) or query `GET /api/mlops/experiments`.
+4. **API Development (FastAPI):**
+   - `backend/fastapi_app.py` serves native FastAPI endpoints (`/health`, `/docs`, `/api/mlops/status`, `/api/mlops/experiments`, `/api/v2/embeddings/search`, `/api/v2/companion/chat`) and mounts the existing Flask REST API (`app.py`) via `WSGIMiddleware`.
+5. **Containerization (Docker):**
+   - `backend/Dockerfile`, `frontend/Dockerfile` (Nginx SPA), and root `docker-compose.yml` orchestrating Backend, Frontend, MLflow, Prometheus, and Grafana.
+6. **Cloud Deployment (Google Cloud Run):**
+   - Knative / Cloud Run manifests (`deploy/cloudrun/backend-service.yaml`, `deploy/cloudrun/frontend-service.yaml`) and deployment scripts (`deploy/cloudrun/deploy.sh`, `deploy/cloudrun/deploy.ps1`).
+7. **CI/CD (GitHub Actions):**
+   - `.github/workflows/ci-cd.yml` automates backend tests (`pytest`), frontend builds (`npm run build`), Docker image builds, and optional Google Cloud Run deployments on `main`.
+8. **Monitoring (Prometheus & Grafana):**
+   - `backend/monitoring/metrics.py` exports HTTP request, latency histogram, AI inference, and active model gauges at `/metrics`.
+   - Pre-configured Prometheus scrape config (`monitoring/prometheus/prometheus.yml`) and Grafana provisioning & dashboard (`monitoring/grafana/`).
+
 ## Local Setup & Start Commands
 
-### 1. Backend (Flask API on Port 5000)
+### 1. Backend (Flask API on Port 5000 / FastAPI Gateway on Port 8000)
 ```powershell
 cd backend
 .\venv\Scripts\Activate.ps1
 # Or create a fresh venv: python -m venv venv && .\venv\Scripts\Activate.ps1 && pip install -r requirements.txt
 copy .env.example .env   # Add your GROQ_API_KEY in backend/.env
+
+# Option A: Flask + Socket.IO server (Port 5000)
 python app.py
+
+# Option B: FastAPI + Mounted Flask + Prometheus /metrics + Swagger /docs (Port 8000)
+uvicorn fastapi_app:app --host 0.0.0.0 --port 8000 --reload
+```
+Run Fine-Tuning + MLflow Tracking:
+```powershell
+cd backend
+.\venv\Scripts\python.exe -m ml.finetune_embeddings --epochs 4
+```
+Run Full Docker + MLflow + Prometheus + Grafana Stack:
+```bash
+docker compose up --build
 ```
 Production WSGI (Gunicorn):
 ```bash

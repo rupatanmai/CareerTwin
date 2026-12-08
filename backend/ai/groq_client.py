@@ -4,6 +4,7 @@ Groq Cloud API Client.
 Provides real LLM responses for CareerTwin.
 """
 
+import time
 from groq import Groq
 from config import Config
 
@@ -44,6 +45,7 @@ class GroqClient:
         if not system_prompt.strip() or not user_prompt.strip():
             raise ValueError("System prompt and user prompt cannot be empty.")
 
+        started = time.perf_counter()
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -62,9 +64,25 @@ class GroqClient:
                 timeout=30.0,
             )
 
+            try:
+                from monitoring.metrics import observe_ai_inference
+
+                observe_ai_inference(
+                    "groq_llm", self.model, time.perf_counter() - started, True
+                )
+            except Exception:
+                pass
             return response.choices[0].message.content or ""
 
         except Exception as error:
+            try:
+                from monitoring.metrics import observe_ai_inference
+
+                observe_ai_inference(
+                    "groq_llm", self.model, time.perf_counter() - started, False
+                )
+            except Exception:
+                pass
             print(f"Groq API error: {type(error).__name__}: {error}")
             raise RuntimeError(
                 "Unable to generate an AI response. Check your Groq "
