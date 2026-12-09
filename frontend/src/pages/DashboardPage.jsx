@@ -13,6 +13,7 @@ import {
 import { RefreshCw } from "lucide-react";
 import StatCard from "../components/StatCard.jsx";
 import BehaviourBadge from "../components/BehaviourBadge.jsx";
+import { apiClient } from "../api/client.js";
 
 export default function DashboardPage({ behaviourData, onRefresh }) {
   const profile = behaviourData?.central_behaviour_profile;
@@ -26,7 +27,7 @@ export default function DashboardPage({ behaviourData, onRefresh }) {
   if (!profile) {
     return (
       <div className="rounded-xl border border-amber-800/60 bg-amber-950/20 p-6 text-sm text-amber-200">
-        Unable to load Learner Behaviour Analysis from the backend (`http://localhost:5000`). Ensure the Flask API server is running and click Refresh.
+        Unable to load Learner Behaviour Analysis from the backend (`{apiClient.socketOrigin || apiClient.baseUrl}`). Ensure the backend API server is running and click Refresh.
       </div>
     );
   }

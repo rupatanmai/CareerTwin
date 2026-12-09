@@ -134,11 +134,14 @@ export default function App() {
     const token = getSessionToken();
     if (!token) return;
 
-    const socketOrigin = apiClient.baseUrl.replace(/\/api\/?$/, "");
-    const socket = io(socketOrigin, {
+    const socket = io(apiClient.socketOrigin, {
       auth: { token, tab_id: getTabId() },
       transports: ["websocket", "polling"],
       reconnection: true,
+      reconnectionDelay: 3000,
+      reconnectionDelayMax: 15000,
+      reconnectionAttempts: 5,
+      timeout: 10000,
     });
     socketRef.current = socket;
 

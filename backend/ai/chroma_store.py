@@ -13,8 +13,6 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-import chromadb
-
 from ai.embeddings import HuggingFaceEmbedder
 from config import Config
 
@@ -40,6 +38,8 @@ class ChromaStore:
         with ChromaStore._lock:
             if ChromaStore._collection is not None:
                 return ChromaStore._collection
+            import chromadb
+
             os.makedirs(self.persist_dir, exist_ok=True)
             client = chromadb.PersistentClient(path=self.persist_dir)
             collection = client.get_or_create_collection(

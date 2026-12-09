@@ -1,36 +1,44 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { apiClient } from "../api/client.js";
 import ActivityIndicator from "./ActivityIndicator.jsx";
 
 export default function LiveUsersPreview() {
   const [totalOnline, setTotalOnline] = useState(null);
+  const inFlightRef = useRef(false);
 
   const fetchOnlineCount = useCallback(async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     try {
-      const res = await apiClient.getPublicLiveUsers();
+      const res = await apiClient.getPublicLiveUsers(10000);
       const count = res?.total_online ?? res?.stats?.total_online ?? 0;
       setTotalOnline(count);
     } catch {
       // Keep last known value or show fallback dash if unreachable
+    } finally {
+      inFlightRef.current = false;
     }
   }, []);
 
   useEffect(() => {
     fetchOnlineCount();
 
-    const socketOrigin = apiClient.baseUrl.replace(/\/api\/?$/, "");
-    const socket = io(socketOrigin, {
+    const socket = io(apiClient.socketOrigin, {
       auth: { public: true },
       transports: ["websocket", "polling"],
       reconnection: true,
+      reconnectionDelay: 3000,
+      reconnectionDelayMax: 15000,
+      reconnectionAttempts: 5,
+      timeout: 10000,
     });
 
     socket.on("presence:update", () => {
       fetchOnlineCount();
     });
 
-    const pollTimer = setInterval(fetchOnlineCount, 15000);
+    const pollTimer = setInterval(fetchOnlineCount, 20000);
 
     return () => {
       clearInterval(pollTimer);

@@ -13,14 +13,22 @@ from flask import current_app, g
 def get_db_connection():
     """
     Return a per-request SQLite3 connection stored on Flask's `g` object.
-    Enables foreign key constraints and dict-like Row access.
+    Enables foreign key constraints, WAL mode, busy timeout, and Row access.
     """
     if "db" not in g:
         db_path = current_app.config["SQLITE_DB_PATH"]
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
-        conn = sqlite3.connect(db_path, detect_types=sqlite3.PARSE_DECLTYPES)
+        conn = sqlite3.connect(
+            db_path,
+            detect_types=sqlite3.PARSE_DECLTYPES,
+            timeout=30.0,
+            check_same_thread=False,
+        )
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute("PRAGMA synchronous = NORMAL;")
+        conn.execute("PRAGMA busy_timeout = 10000;")
         g.db = conn
     return g.db
 

@@ -5,6 +5,7 @@ Learner Behaviour Analysis central module, Agent Coordinator, Socket.IO real-tim
 presence, and REST API routes.
 """
 
+import re
 import time
 from flask import Flask, Response, g, jsonify, request
 from flask_cors import CORS
@@ -36,7 +37,9 @@ def create_app():
                 "http://localhost:5174",
             ]
         )
-    )
+    ) + [
+        re.compile(r"^https://[a-zA-Z0-9-]+\.(onrender\.com|vercel\.app)$")
+    ]
 
     CORS(
         app,
@@ -64,7 +67,13 @@ def create_app():
     app.register_blueprint(career_bp, url_prefix="/api/career")
     app.register_blueprint(presence_bp, url_prefix="/api/presence")
 
-    socketio.init_app(app, cors_allowed_origins=allowed_origins)
+    socketio.init_app(
+        app,
+        cors_allowed_origins="*",
+        async_mode="threading",
+        ping_timeout=25,
+        ping_interval=20,
+    )
     register_socket_handlers()
 
     @app.before_request
@@ -95,6 +104,7 @@ def create_app():
         payload, content_type = render_prometheus_metrics()
         return Response(payload, mimetype=content_type)
 
+    @app.route("/health", methods=["GET"])
     @app.route("/api/health", methods=["GET"])
     def health_check():
         return jsonify(

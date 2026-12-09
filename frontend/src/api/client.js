@@ -4,8 +4,14 @@
  * including signed session tokens and per-tab identifiers.
  */
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+function normalizeApiBaseUrl(rawUrl) {
+  const trimmed = String(rawUrl || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return "http://localhost:5000/api";
+  return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+const SOCKET_ORIGIN = API_BASE_URL.replace(/\/api$/, "");
 
 const TOKEN_STORAGE_KEY = "careertwin_session_token";
 const TAB_STORAGE_KEY = "careertwin_tab_id";
@@ -36,14 +42,33 @@ export function setSessionToken(token) {
 
 async function request(endpoint, options = {}) {
   const token = getSessionToken();
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+  const { timeoutMs = 25000, headers: customHeaders, ...fetchOptions } = options;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller && timeoutMs > 0
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : null;
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...fetchOptions,
+      signal: controller ? controller.signal : undefined,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(customHeaders || {}),
+      },
+    });
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      throw new Error(
+        "Request timed out waiting for the backend server. Please retry in a few seconds."
+      );
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -60,6 +85,7 @@ async function request(endpoint, options = {}) {
 
 export const apiClient = {
   baseUrl: API_BASE_URL,
+  socketOrigin: SOCKET_ORIGIN,
 
   // HEALTH CHECK
   getHealth: () => request("/health"),
@@ -285,7 +311,8 @@ export const apiClient = {
     ),
 
   // LIVE USERS PRESENCE & ACTIVITY TRACKING
-  getPublicLiveUsers: () => request("/presence/public"),
+  getPublicLiveUsers: (timeoutMs = 10000) =>
+    request("/presence/public", { timeoutMs }),
 
   getLiveUsers: () => request("/presence/live"),
 

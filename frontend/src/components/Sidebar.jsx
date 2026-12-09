@@ -97,9 +97,7 @@ export default function Sidebar({ apiConnected, activeStudent, onLogout }) {
             }`}
           />
           <span className="text-slate-300">
-            {apiConnected
-              ? "Backend API Connected (:5000)"
-              : "Backend Offline (:5000)"}
+            {apiConnected ? "Backend API Connected" : "Backend Offline"}
           </span>
         </div>
 

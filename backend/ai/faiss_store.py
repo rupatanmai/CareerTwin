@@ -12,9 +12,6 @@ import threading
 from pathlib import Path
 from typing import Optional
 
-import faiss
-import numpy as np
-
 from ai.embeddings import HuggingFaceEmbedder
 from config import Config
 
@@ -43,6 +40,9 @@ class FAISSStore:
 
     def build_index(self, force: bool = False) -> int:
         """Build or load the persisted FAISS index from knowledge_base.json."""
+        import faiss
+        import numpy as np
+
         with FAISSStore._lock:
             kb_docs = self._load_knowledge_base()
             if (
@@ -125,6 +125,8 @@ class FAISSStore:
             return []
 
         try:
+            import numpy as np
+
             count = self.build_index()
             if count == 0 or FAISSStore._index is None:
                 return []
